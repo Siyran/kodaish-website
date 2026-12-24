@@ -566,16 +566,7 @@ header.scrolled{background:linear-gradient(180deg,#020409f2,#050912db)}
  position:relative;width:100%;max-width:2000px;margin-top:clamp(10px,1.8svh,30px)
 }
 .intro h1{font-size:clamp(38px,min(7vw,8.2svh),122px);letter-spacing:-.064em;line-height:1.035}
-.hero-copy{display:flex;justify-content:center;align-items:center;gap:10px}
-#motion-toggle{
- display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;
- color:#dce7ff;background:#ffffff14;border:1px solid #ffffff38;pointer-events:auto;transition:background .25s
-}
-#motion-toggle:hover{background:#ffffff2b}
-#motion-toggle .play-icon,.still #motion-toggle .pause-icon{display:none}
-.still #motion-toggle .play-icon{display:inline}
-.still :is(.tech-loop,.belt){animation-play-state:paused!important}
-@media(prefers-reduced-motion:reduce){#motion-toggle{display:none}}
+.hero-copy{display:flex;justify-content:center}
 /* Milo leaves the corner clear on phones. */
 .guide.following.tucked:not(.on-roofs,.writing,.launching,.crossing) .guide-body{opacity:0}
 .intro h1 span{color:#a3c6ff;background:linear-gradient(102deg,#c6e6ff,#78abff 55%,#668cff);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}

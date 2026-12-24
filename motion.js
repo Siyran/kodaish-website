@@ -26,7 +26,7 @@ document.addEventListener('keydown',e=>{
 })
 document.addEventListener('focusin',e=>{if(!header.contains(e.target))toggle(false)})
 matchMedia('(min-width: 1024px)').addEventListener('change',()=>toggle(false))
-const reduced=still
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 document.querySelectorAll('.brand').forEach(brand=>{
  brand.addEventListener('click',event=>{
   if(brand===document.querySelector('header .brand')){

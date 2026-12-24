@@ -2,7 +2,7 @@
  const guide=document.querySelector('.guide')
  const home=document.querySelector('#home')
  const slot=document.querySelector('.guide-slot')
- const motion=still
+ const motion=matchMedia('(prefers-reduced-motion: reduce)')
  let scheduled=false, lastY=0, active=false, timer
  const note=guide.querySelector('.guide-note')
  const greeting=guide.querySelector('.hello-note')

@@ -1,6 +1,6 @@
 (()=>{
 const canvas=document.querySelector('#network'),ctx=canvas.getContext('2d')
-const reduced=still
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const {sin,cos,PI}=Math
 // Natural Earth coastlines in a flat equirectangular projection.
 const terrain=land.map(row=>Uint8Array.from(row,c=>parseInt(c,16)))
@@ -148,5 +148,5 @@ hero.onpointermove=e=>{
  pointer=e
 }
 hero.onpointerleave=()=>{pointer=null;hover=false}
-reduced.addEventListener('change',()=>{draw();start()})
+reduced.onchange=()=>{draw();start()}
 })()
