@@ -131,7 +131,7 @@ footer.block{background:linear-gradient(170deg,#0b1222,#05070c 65%);padding:6vw 
 
 .word{margin:7vw 0 5vw}.word svg{display:block;height:auto}
 .pill,#menu,.social a{position:relative;overflow:hidden;isolation:isolate}
-.pill:before,#menu:before{content:'';position:absolute;inset:-60% -15%;border-radius:46% 54% 42% 58%;background:#2355ff;transform:translateY(100%) rotate(-25deg);transition:transform .66s cubic-bezier(.2,.7,.2,1);z-index:-1}
+.pill:before,#menu:before{content:'';position:absolute;inset:-60% -15%;border-radius:46% 54% 42% 58%;background:#2355ff;transform:translateY(150%) rotate(-25deg);transition:transform .66s cubic-bezier(.2,.7,.2,1);z-index:-1}
 .pill:hover:before,#menu:hover:before{transform:translateY(0) rotate(15deg)}
 .talk:hover{background:white}#menu:hover,.pill:not(.talk):hover{background:#ffffff15}
 @media(max-width:650px){
@@ -428,7 +428,7 @@ header nav a:is(:hover,:focus-visible):after,.policies button:is(:hover,:focus-v
 @media(prefers-reduced-motion:no-preference){
  .guide.following:not(.writing,.launching,.on-roofs) .guide-body{
   translate:0 var(--lift,0px);
-  transition:rotate .28s ease-out,translate .28s ease-out
+  transition:rotate .28s ease-out,translate .28s ease-out,opacity .2s
  }
 }
 @media(prefers-reduced-motion:no-preference){
@@ -566,7 +566,18 @@ header.scrolled{background:linear-gradient(180deg,#020409f2,#050912db)}
  position:relative;width:100%;max-width:2000px;margin-top:clamp(10px,1.8svh,30px)
 }
 .intro h1{font-size:clamp(38px,min(7vw,8.2svh),122px);letter-spacing:-.064em;line-height:1.035}
-.hero-copy{display:flex;justify-content:center}
+.hero-copy{display:flex;justify-content:center;align-items:center;gap:10px}
+#motion-toggle{
+ display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;
+ color:#dce7ff;background:#ffffff14;border:1px solid #ffffff38;pointer-events:auto;transition:background .25s
+}
+#motion-toggle:hover{background:#ffffff2b}
+#motion-toggle .play-icon,.still #motion-toggle .pause-icon{display:none}
+.still #motion-toggle .play-icon{display:inline}
+.still :is(.tech-loop,.belt){animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){#motion-toggle{display:none}}
+/* Milo leaves the corner clear on phones. */
+.guide.following.tucked:not(.on-roofs,.writing,.launching,.crossing) .guide-body{opacity:0}
 .intro h1 span{color:#a3c6ff;background:linear-gradient(102deg,#c6e6ff,#78abff 55%,#668cff);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .intro .hero-link{pointer-events:auto;position:relative;background:#f6f8ff;color:#0b172f;border:0;margin-top:0;letter-spacing:0;text-transform:none;gap:18px;height:46px;font-weight:500;font-size:14px;box-shadow:0 0 24px #3573ff24}
 .hero-link svg{color:#2454da;transition:transform .32s,color .24s}
@@ -620,9 +631,9 @@ footer.block{border-radius:0;border:none}
  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4vw;
  align-items:center;margin-bottom:clamp(32px,4vw,68px)
 }
-#industries-title{text-transform:uppercase;margin:0 0 clamp(18px,2vw,36px)}
+#industries-title{margin:0 0 clamp(18px,2vw,36px)}
 #industries .industry-copy{padding:0;max-width:36em}
-.city-view{position:relative;width:100%;isolation:isolate}
+.city-view{position:relative;width:100%}
 .guide.on-roofs.to-right .guide-note{transform-origin:left center}
 .guide.on-roofs{transition:none}
 .on-roofs .guide-body{transition:none}
@@ -735,6 +746,8 @@ footer .contact{gap:24px;flex-wrap:wrap;align-items:flex-start}
 .contact-details h2{margin-bottom:10px}
 .contact-details .mail{line-height:1.5;padding-block:10px}
 .contact-details .mail i{scale:.76;vertical-align:middle;margin-left:3px;color:#abc7ff}
+.contact-details .phone{display:block;width:max-content;max-width:100%;padding-block:10px;margin-bottom:4px;color:#e3e9f4;font-size:clamp(15px,1.15vw,18px)}
+.contact-details .phone:hover{color:#abc7ff}
 .contact-details address{font-style:normal;color:#c3cada;line-height:1.55;font-size:clamp(14px,1.05vw,17px);text-wrap:balance}
 .contact .social{flex-wrap:wrap;max-width:100%}
 @media(max-width:1050px){
@@ -783,3 +796,6 @@ footer .contact{gap:24px;flex-wrap:wrap;align-items:flex-start}
 @media(max-width:390px){#brief div{flex-direction:column}}
 @media(max-height:640px){#brief{gap:14px;margin-top:16px}#enquiry{padding:20px}#enquiry h3{font-size:34px}}
 @media(forced-colors:active){#brief label:focus-within::after{forced-color-adjust:none;background:Highlight;height:3px}#brief select{appearance:auto}#brief label:has(select)::before{display:none}}
+
+/* Keep the last social icon clear of the back-to-top button. */
+@media(max-width:360px){.contact .social{gap:5px}}

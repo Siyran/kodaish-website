@@ -2,7 +2,7 @@
  const guide=document.querySelector('.guide')
  const home=document.querySelector('#home')
  const slot=document.querySelector('.guide-slot')
- const motion=matchMedia('(prefers-reduced-motion: reduce)')
+ const motion=still
  let scheduled=false, lastY=0, active=false, timer
  const note=guide.querySelector('.guide-note')
  const greeting=guide.querySelector('.hello-note')
@@ -19,11 +19,18 @@
   walkSheet.fetchPriority='low'
   walkSheet.onload=()=>decoded(walkSheet,()=>{walkReady=true})
   walkSheet.src='milo-walk.webp'
+ }
+ // The largest sheet waits until the first stop, which always uses the wave.
+ function prepareActions(){
+  if(actions||motion.matches)return
   actions=new Image()
   actions.decoding='async'
   actions.fetchPriority='low'
   actions.onload=()=>decoded(actions,()=>{actionsReady=true})
   actions.src='milo-gestures.webp'
+ }
+ function prepareLeap(){
+  if(leapSheet||motion.matches)return
   leapSheet=new Image()
   leapSheet.decoding='async'
   leapSheet.fetchPriority='low'
@@ -38,7 +45,6 @@
   release(greeting)
   arriving=false
   guide.classList.toggle('live',loaded)
-  loadLoop()
   guide.classList.toggle('arriving',false)
   guide.classList.toggle('naming',false)
   greeting.style.opacity=0
@@ -215,7 +221,7 @@
  // Draw from a shuffled set, preserving the remaining choices across visits.
  let choices=[],lastMove=-1,reactionStop=null,move=0,legId=null,midway=false,split=.5
  function nextMove(){
-  if(!actionsReady)return 0
+  if(!actionsReady){prepareActions();return 0}
   if(!choices.length){
    choices=Array.from({length:13},(_,i)=>i)
    for(let i=choices.length-1;i>0;i--){
@@ -253,13 +259,16 @@
   }
   walkTime+=delta
   if(walkTime<first){stride(from,a,centerY,walkTime/first);return}
-  const inset=Math.min(span*.45,Math.max(0,(span+heroSize-lowerWidth)/2))
+  // On small screens stay on the top line, clear of the words.
+  const single=width<=800
+  if(!single)prepareLeap()
+  const inset=single?0:Math.min(span*.45,Math.max(0,(span+heroSize-lowerWidth)/2))
   const c=a+(leftFirst?inset:-inset),d=b+(leftFirst?-inset:inset)
-  const low=centerY+lineStep
+  const low=single?centerY:centerY+lineStep
   const upperWalk=span/speed,lowerWalk=Math.abs(c-d)/speed
   const pause=1.65
   const flight=Math.min(.84,Math.max(.61,Math.sqrt(2*lineStep/(12*heroSize))+.24,inset/heroSize*.36))
-  const jump=flight+.41
+  const jump=single?0:flight+.41
   const period=upperWalk+lowerWalk+2*(pause+jump)
   const cycle=Math.floor((walkTime-first)/period)
   let t=(walkTime-first)%period
@@ -374,7 +383,6 @@
     place(startX,hover().y)
     prepareWalk()
     naming=true
-    loadLoop()
     guide.classList.toggle('live',loaded)
     guide.classList.toggle('naming',true)
     life=0
@@ -432,12 +440,11 @@
    intro.fetchPriority='high'
    intro.src='milo-wave48.webp'
   }
-  if(!arriving||naming)loadLoop()
   if(loaded||arriving)tickId=requestAnimationFrame(tick)
  }
  function loadLoop(){
    if(sheet.src||motion.matches)return
-   const compact=canvas.width===144
+   const compact=document.documentElement.clientWidth<=800
    sheet.fetchPriority='low'
    sheet.decoding='async'
    sheet.src=compact?'milo-small.webp':'milo-k-motion.webp'
@@ -599,6 +606,8 @@
   const approach=Math.min(360,height*.48)
   const amount=motion.matches?Number(remaining<=1):smooth(clamp(1-remaining/approach))
   const x=p.x,top=p.y
+  // On phones the corner is over content, so Milo rests until the footer.
+  guide.classList.toggle('tucked',width<=650&&amount<.85)
   setSize(p.size+(heroSize-p.size)*amount)
   if(amount>0){
    const end=slot.getBoundingClientRect()
@@ -628,7 +637,7 @@
   if(arriving&&(y>1||motion.matches))endArrival()
   const height=innerHeight, width=document.documentElement.clientWidth
   const remaining=Math.max(0,document.documentElement.scrollHeight-height-y)
-  if(y>1)loadHand(1)
+  if(y>1){loadHand(1);loadLoop()}
   if(remaining<height*1.75)prepareInvite()
   if(remaining<=2&&landedAt===null)landedAt=life
   if(remaining>2)landedAt=null

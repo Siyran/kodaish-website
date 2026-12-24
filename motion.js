@@ -8,15 +8,25 @@ menu.onclick=()=>toggle(!header.classList.contains('open'))
 document.addEventListener('click',e=>{
  if(!menu.contains(e.target))toggle(false)
  const trigger=e.target.closest('[data-open]')
- if(trigger){if(trigger.dataset.topic)brief.service.value=trigger.dataset.topic;const panel=document.getElementById(trigger.dataset.open);panel.showModal();panel.scrollTop=0}
+ if(trigger){const panel=document.getElementById(trigger.dataset.open);if(panel.id==='enquiry')brief.service.value=trigger.dataset.topic||'General enquiry';panel.showModal();panel.scrollTop=0}
  if(e.target.matches('dialog a'))e.target.closest('dialog').close()
+})
+// Close a pop-up when a press both starts and ends on its backdrop.
+const outside=(panel,e)=>{
+ const box=panel.getBoundingClientRect()
+ return e.target===panel&&(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)
+}
+document.querySelectorAll('dialog').forEach(panel=>{
+ let pressed=false
+ panel.addEventListener('pointerdown',e=>{pressed=outside(panel,e)})
+ panel.addEventListener('click',e=>{if(pressed&&outside(panel,e))panel.close();pressed=false})
 })
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&header.classList.contains('open')){toggle(false);menu.focus()}
 })
 document.addEventListener('focusin',e=>{if(!header.contains(e.target))toggle(false)})
 matchMedia('(min-width: 1024px)').addEventListener('change',()=>toggle(false))
-const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+const reduced=still
 document.querySelectorAll('.brand').forEach(brand=>{
  brand.addEventListener('click',event=>{
   if(brand===document.querySelector('header .brand')){
@@ -114,11 +124,14 @@ function fillLogo(visible){
  waveFrame=requestAnimationFrame(fill)
 }
 const back=$('.back')
-let pending=false
+let pending=false,shownY=scrollY,rising=false
+// On phones the button covers content, so show it only on the way up or at the end.
+const phone=matchMedia('(max-width: 650px)')
 function scrollUpdate(){
  pending=false
  const y=scrollY,range=Math.max(1,document.documentElement.scrollHeight-innerHeight)
- back.classList.toggle('show',y>1)
+ if(Math.abs(y-shownY)>4){rising=y<shownY;shownY=y}
+ back.classList.toggle('show',y>1&&(!phone.matches||rising||range-y<120))
  back.style.setProperty('--progress',Math.min(1,Math.max(0,y/range)))
  header.classList.toggle('scrolled',y>40)
 }
